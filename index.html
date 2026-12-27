@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0D10">
+<meta name="description" content="A simple 365-box rupee savings challenge.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Rupee 365</title>
+<style>
+:root{--bg:#0B0D10;--card:#15191F;--surface:#20252C;--green:#00D68F;--text:#fff;--muted:#9299A3;--line:#292f37;--red:#ff6878}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:90px}
+button,input{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 18px 24px}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 0 18px}.brand{font-weight:800;letter-spacing:-.6px;font-size:20px}.brand span{color:var(--green)}.eyebrow{color:var(--muted);font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+.page{display:none}.page.active{display:block}.hero{background:linear-gradient(145deg,#18221f,#15191F 55%);border:1px solid #26332f;border-radius:22px;padding:22px;margin-bottom:14px}
+.amount{font-size:clamp(38px,10vw,54px);font-weight:800;letter-spacing:-2px;margin:5px 0 2px}.amount small{font-size:22px;color:var(--green);letter-spacing:0}
+.progress-track{height:8px;background:#30363e;border-radius:20px;overflow:hidden;margin:17px 0 9px}.progress-fill{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .35s}
+.progress-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px}.stat .v{font-size:21px;font-weight:750;margin-top:5px}.stat .k{color:var(--muted);font-size:12px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px}.section-head h2{font-size:17px;margin:0}.subtle{color:var(--muted);font-size:12px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:11px 15px;border-radius:12px;font-weight:650}.btn.primary{background:var(--green);border-color:var(--green);color:#07130f}.btn.danger{color:var(--red);border-color:#59313a}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.cell{position:relative;aspect-ratio:1;background:#171b21;border:1px solid #2b313a;border-radius:11px;color:#dce0e5;font-weight:650;font-size:clamp(12px,3.2vw,15px);display:grid;place-items:center;transition:transform .15s,border-color .15s,background .15s;overflow:hidden}
+.cell:active{transform:scale(.93)}.cell.done{background:#102820;border-color:#126447;color:#b8f8df}.cell.done:after{content:"✕";position:absolute;color:var(--green);font-size:clamp(26px,7vw,38px);font-weight:500;line-height:1;text-shadow:0 1px 8px #00d68f35}
+.cell.done span{opacity:.5}.chart-tools{display:flex;gap:8px;margin-bottom:12px}.chart-tools input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--text);outline:none}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#111419ed;backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px}
+nav button{width:min(30%,180px);background:transparent;border:0;color:var(--muted);padding:8px 4px;border-radius:12px;font-size:12px;font-weight:650}nav button.active{color:var(--green);background:#173027}
+nav .ico{display:block;font-size:18px;margin-bottom:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:17px;margin:12px 0}.setting-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0}.setting-row+.setting-row{border-top:1px solid var(--line)}.setting-row strong{display:block}.setting-row small{color:var(--muted)}
+input[type=time]{background:var(--surface);border:1px solid var(--line);color:var(--text);padding:9px;border-radius:10px}
+input[type=checkbox]{accent-color:var(--green);width:20px;height:20px}
+.note{color:var(--muted);font-size:12px;line-height:1.55}.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#eafcf5;color:#092117;padding:11px 16px;border-radius:12px;font-weight:650;box-shadow:0 8px 30px #0008;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;white-space:nowrap}.toast.show{opacity:1}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+@media(min-width:560px){.grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:9px}.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="eyebrow">YOUR SAVINGS JOURNEY</div><div class="brand">rupee<span>365</span></div></div><div class="eyebrow">₹1 — ₹365</div></header>
+
+<section id="home" class="page active">
+  <div class="hero">
+    <div class="eyebrow">TOTAL SAVED</div>
+    <div class="amount"><small>₹</small><span id="saved">0</span></div>
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+    <div class="progress-meta"><span id="percent">0% completed</span><span>₹66,795 target</span></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">Remaining</div><div class="v" id="remaining">₹66,795</div></div>
+    <div class="stat"><div class="k">Completed boxes</div><div class="v" id="completed">0 / 365</div></div>
+    <div class="stat"><div class="k">Boxes left</div><div class="v" id="left">365</div></div>
+    <div class="stat"><div class="k">Target</div><div class="v">₹66,795</div></div>
+  </div>
+  <div class="section-head"><h2>Your challenge</h2><button class="btn" onclick="showPage('chart')">Open chart ↗</button></div>
+  <div class="panel"><div class="eyebrow">SAVE YOUR WAY</div><p style="margin:7px 0 0">Choose any amount, in any order. Every crossed box brings you closer to your goal.</p></div>
+  <div class="section-head"><h2>Recently marked</h2><span class="subtle" id="recentCount">No selections yet</span></div>
+  <div id="recent" class="panel empty">Your first saved amount will appear here.</div>
+</section>
+
+<section id="chart" class="page">
+  <div class="section-head"><div><h2>365-box chart</h2><div class="subtle">Tap an amount to mark it saved or undo it.</div></div><span class="subtle" id="chartCount">0 / 365</span></div>
+  <div class="chart-tools"><input id="search" type="number" min="1" max="365" placeholder="Find an amount (1–365)"><button class="btn" id="clearSearch">Clear</button></div>
+  <div class="grid" id="grid"></div>
+  <p class="note" style="margin:14px 2px">Green boxes are saved. Tap any green box to undo it. Your selections are stored on this device.</p>
+</section>
+
+<section id="settings" class="page">
+  <div class="section-head"><h2>Settings</h2></div>
+  <div class="panel">
+    <div class="setting-row"><div><strong>Daily reminder</strong><small>Reminder notification at your chosen time</small></div><input id="reminderOn" type="checkbox"></div>
+    <div class="setting-row"><div><strong>Reminder time</strong><small>Default reminder is 9:00 PM</small></div><input id="reminderTime" type="time" value="21:00"></div>
+    <p class="note" id="reminderStatus">Browser reminders are best-effort. A web app cannot guarantee an exact daily notification while fully closed without a push-notification service.</p>
+    <button class="btn primary" id="saveReminder">Save reminder settings</button>
+  </div>
+  <div class="panel">
+    <div class="section-head" style="margin-top:0"><h2>Backup & restore</h2></div>
+    <p class="note">Export your saved boxes and settings to a backup file. Keep it somewhere safe, or restore it on this browser later.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="export">Export backup</button><button class="btn" id="importBtn">Restore backup</button><input id="importFile" type="file" accept="application/json" hidden></div>
+  </div>
+  <div class="panel">
+    <div class="section-head" style="margin-top:0"><h2>Reset challenge</h2></div>
+    <p class="note">This clears every completed box on this device. Export a backup first if you may want your progress later.</p>
+    <button class="btn danger" id="reset">Reset all progress</button>
+  </div>
+  <p class="note">Rupee 365 · Offline-first · Your savings data stays in this browser on this device.</p>
+</section>
+</div>
+<nav>
+<button class="active" data-page="home"><span class="ico">⌂</span>Home</button>
+<button data-page="chart"><span class="ico">▦</span>Savings chart</button>
+<button data-page="settings"><span class="ico">⚙</span>Settings</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const TARGET=66795, KEY='rupee365-v1';
+let state={completed:[],reminderOn:false,reminderTime:'21:00'};
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...x};state.completed=[...new Set((state.completed||[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=365))]}catch(e){}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
+function total(){return state.completed.reduce((a,b)=>a+b,0)}
+function money(n){return '₹'+n.toLocaleString('en-IN')}
+function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1900)}
+function render(){
+ const sum=total(),count=state.completed.length,pct=sum/TARGET*100;
+ document.getElementById('saved').textContent=sum.toLocaleString('en-IN');
+ document.getElementById('remaining').textContent=money(TARGET-sum);
+ document.getElementById('completed').textContent=count+' / 365';
+ document.getElementById('left').textContent=365-count;
+ document.getElementById('percent').textContent=pct.toFixed(1)+'% completed';
+ document.getElementById('progress').style.width=pct+'%';
+ document.getElementById('chartCount').textContent=count+' / 365';
+ const recent=[...state.completed].sort((a,b)=>b-a).slice(0,8);
+ document.getElementById('recentCount').textContent=count?count+' saved':'No selections yet';
+ document.getElementById('recent').className=count?'panel':'panel empty';
+ document.getElementById('recent').textContent=count?recent.map(money).join('  ·  '):'Your first saved amount will appear here.';
+ document.getElementById('reminderOn').checked=!!state.reminderOn;
+ document.getElementById('reminderTime').value=state.reminderTime||'21:00';
+ const q=Number(document.getElementById('search').value||0);
+ const grid=document.getElementById('grid');grid.innerHTML='';
+ for(let n=1;n<=365;n++){
+  if(q && n!==q && !String(n).includes(String(q))) continue;
+  const b=document.createElement('button');b.className='cell'+(state.completed.includes(n)?' done':'');b.type='button';b.setAttribute('aria-label',`₹${n} ${state.completed.includes(n)?'saved':'not saved'}`);
+  const s=document.createElement('span');s.textContent=n;b.appendChild(s);b.onclick=()=>toggle(n);grid.appendChild(b);
+ }
+}
+function toggle(n){
+ const i=state.completed.indexOf(n);
+ if(i>=0){if(!confirm(`Undo ₹${n} from your saved total?`))return;state.completed.splice(i,1);toast(`₹${n} unmarked`)}
+ else{state.completed.push(n);toast(`₹${n} saved ✓`)}
+ persist();render();
+}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo(0,0);if(id==='chart')render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+document.getElementById('search').oninput=render;
+document.getElementById('clearSearch').onclick=()=>{document.getElementById('search').value='';render()};
+document.getElementById('saveReminder').onclick=async()=>{
+ state.reminderOn=document.getElementById('reminderOn').checked;state.reminderTime=document.getElementById('reminderTime').value||'21:00';
+ if(state.reminderOn && 'Notification' in window){const p=await Notification.requestPermission();if(p!=='granted'){state.reminderOn=false;document.getElementById('reminderOn').checked=false;toast('Notification permission not granted')}}
+ persist();toast(state.reminderOn?'Reminder preference saved':'Reminder turned off');
+};
+document.getElementById('export').onclick=()=>{
+ const blob=new Blob([JSON.stringify({...state,totalSaved:total(),exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rupee365-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Backup exported');
+};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const x=JSON.parse(await f.text());if(!Array.isArray(x.completed))throw Error();state.completed=[...new Set(x.completed.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=365))];state.reminderOn=!!x.reminderOn;state.reminderTime=/^\d\d:\d\d$/.test(x.reminderTime)?x.reminderTime:'21:00';persist();render();toast('Backup restored')}
+ catch(err){alert('That backup file is not valid.')}
+ e.target.value='';
+};
+document.getElementById('reset').onclick=()=>{if(confirm('Reset all 365 boxes and clear your saved total? This cannot be undone unless you have a backup.')){state.completed=[];persist();render();toast('Challenge reset')}};
+load();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
